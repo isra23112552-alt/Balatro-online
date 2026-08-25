@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balatro Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt-1:#0f4b45; --felt-2:#12615a; --panel:#16232d; --panel-2:#1d2f3b;
+    --blue:#3a8ee0; --blue-dark:#2166ad; --red:#e0503a; --red-dark:#ad3521;
+    --gold:#f0a93a; --ink:#eaf3f1; --dim:#8fa8a3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; font-family:'Kanit',sans-serif; color:var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.05), transparent 40%),
+      radial-gradient(ellipse at 80% 90%, rgba(255,255,255,0.04), transparent 40%),
+      linear-gradient(135deg, var(--felt-1), var(--felt-2));
+    background-attachment: fixed;
+  }
+  button{ font-family:'Kanit',sans-serif; cursor:pointer; border:none; }
+  input{ font-family:'Kanit',sans-serif; }
+  ::selection{ background:var(--gold); color:#111; }
+
+  #screen-landing{ display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .card-box{
+    background:linear-gradient(180deg, var(--panel), #101c24);
+    border:3px solid #0a1319; border-radius:14px; padding:28px 24px;
+    box-shadow:0 10px 0 #08121a, 0 20px 40px rgba(0,0,0,0.5);
+    width:100%; max-width:420px;
+  }
+  .title{ font-size:22px; text-align:center; color:var(--gold); text-shadow:3px 3px 0 #6b3b0f; margin-bottom:6px; line-height:1.6;}
+  .subtitle{ text-align:center; color:var(--dim); font-size:13px; margin-bottom:22px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12px; color:var(--dim); margin-bottom:5px; }
+  .field input, .field select{
+    width:100%; padding:10px 12px; border-radius:8px; border:2px solid #08121a;
+    background:#0c161d; color:var(--ink); font-size:14px;
+  }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn{
+    display:block; width:100%; padding:13px; border-radius:9px; font-weight:700; font-size:15px;
+    text-align:center; transition:transform .05s;
+  }
+  .btn:active{ transform:translateY(2px); }
+  .btn-blue{ background:linear-gradient(180deg, var(--blue), var(--blue-dark)); color:#fff; box-shadow:0 4px 0 #163f66;}
+  .btn-red{ background:linear-gradient(180deg, var(--red), var(--red-dark)); color:#fff; box-shadow:0 4px 0 #6d2013;}
+  .btn-gold{ background:linear-gradient(180deg, #ffce54, var(--gold)); color:#3a2400; box-shadow:0 4px 0 #8a5a10;}
+  .btn-grey{ background:linear-gradient(180deg,#4a5a63,#33414a); color:#cfe0dc; box-shadow:0 4px 0 #1c262c;}
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .tabbar{ display:flex; gap:8px; margin-bottom:18px; }
+  .tab{ flex:1; padding:9px; text-align:center; border-radius:8px; background:#0c161d; color:var(--dim); font-size:13px; font-weight:600;}
+  .tab.active{ background:var(--blue); color:#fff; }
+  .msg{ font-size:12px; text-align:center; margin-top:10px; min-height:16px; }
+  .msg.err{ color:#ff8a7a; }
+  .msg.ok{ color:#8ef0b0; }
+  .hint{ font-size:11px; color:var(--dim); margin-top:4px; }
+  .conn-dot{ position:fixed; top:10px; right:14px; font-size:11px; color:var(--dim); display:flex; align-items:center; gap:6px;}
+  .conn-dot .d{ width:8px; height:8px; border-radius:50%; background:#f04a4a; }
+  .conn-dot.on .d{ background:#4ade80; }
+
+  #screen-game{ display:none; min-height:100vh; }
+  .game-wrap{ display:flex; min-height:100vh; }
+  .sidebar{
+    width:280px; flex-shrink:0; background:linear-gradient(180deg,#101b22,#0b141a);
+    border-right:3px solid #08121a; padding:16px; display:flex; flex-direction:column; gap:14px;
+  }
+  .blind-banner{
+    padding:12px; border-radius:9px; text-align:center; font-size:13px; font-weight:700;
+    background:linear-gradient(180deg,var(--blue),var(--blue-dark)); box-shadow:0 4px 0 #163f66; color:#fff;
+  }
+  .blind-banner.big{ background:linear-gradient(180deg,var(--gold),#c47f10); box-shadow:0 4px 0 #7a4e08; color:#3a2400;}
+  .target-box{ background:#0c161d; border:2px solid #223038; border-radius:9px; padding:14px; text-align:center; }
+  .target-box .lbl{ font-size:11px; color:var(--dim); }
+  .target-box .val{ font-size:26px; font-weight:700; color:#fff; margin:4px 0;}
+  .score-row{ background:#0c161d; border-radius:9px; padding:10px; text-align:center; }
+  .score-row .lbl{font-size:11px; color:var(--dim);}
+  .score-row .val{font-size:20px; font-weight:700; color:var(--gold);}
+  .chip-mult{ display:flex; gap:6px; }
+  .cm-box{ flex:1; border-radius:9px; padding:10px 6px; text-align:center; font-weight:700; font-size:18px; color:#fff;}
+  .cm-box.chips{ background:var(--blue);}
+  .cm-box.mult{ background:var(--red);}
+  .cm-box .sub{ font-size:9px; opacity:.85; font-weight:400;}
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat{ background:#0c161d; border-radius:8px; padding:8px; text-align:center;}
+  .stat .lbl{font-size:10px; color:var(--dim);}
+  .stat .val{font-size:17px; font-weight:700;}
+  .players-panel{ flex:1; overflow-y:auto; }
+  .players-panel h4{ font-size:11px; color:var(--dim); margin:0 0 8px; text-transform:uppercase; letter-spacing:1px;}
+  .prow{ display:flex; align-items:center; justify-content:space-between; background:#0c161d; border-radius:7px; padding:7px 10px; margin-bottom:6px; font-size:12px;}
+  .prow .nm{ display:flex; align-items:center; gap:6px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#5a6b66;}
+  .dot.pass{ background:#4ade80; }
+  .dot.fail{ background:#f04a4a; }
+  .dot.playing{ background:var(--gold); }
+  .prow .sc{ color:var(--gold); font-weight:700;}
+  .room-code-tag{ font-size:11px; color:var(--dim); text-align:center; }
+  .room-code-tag b{ color:var(--gold); letter-spacing:2px; }
+
+  .main-area{ flex:1; position:relative; padding:20px; display:flex; flex-direction:column; }
+  .topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .topbar .msg-center{ font-size:12px; color:var(--dim); }
+
+  .table-area{ flex:1; display:flex; align-items:center; justify-content:center; position:relative; }
+  .lobby-box{ background:rgba(0,0,0,0.25); border-radius:14px; padding:26px; max-width:480px; width:100%; }
+  .lobby-box h3{ color:var(--gold); margin-top:0; }
+  .plist{ margin:14px 0; }
+
+  .hand-area{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .cards-row{ display:flex; justify-content:center; flex-wrap:wrap; }
+  .playing-card{
+    width:78px; height:110px; background:#f4f1ea; border-radius:8px; border:2px solid #cfc9ba;
+    margin-left:-22px; box-shadow:0 4px 8px rgba(0,0,0,0.4);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:700; font-size:20px; transition:transform .12s ease, box-shadow .12s ease; user-select:none;
+  }
+  .playing-card:first-child{ margin-left:0; }
+  .playing-card.selected{ transform:translateY(-22px); box-shadow:0 10px 16px rgba(0,0,0,0.5); border-color:var(--gold); }
+  .playing-card .suit{ font-size:26px; line-height:1; }
+  @keyframes cardExit{ 0%{ transform:translateY(0) rotate(0) scale(1); opacity:1; } 100%{ transform:translateY(-70px) rotate(18deg) scale(0.55); opacity:0; } }
+  @keyframes cardDeal{ 0%{ transform:translateY(26px) scale(0.85); opacity:0; } 100%{ transform:translateY(0) scale(1); opacity:1; } }
+  .playing-card.card-exit{ animation: cardExit .32s ease forwards; pointer-events:none; }
+  .playing-card.dealt{ animation: cardDeal .3s ease backwards; }
+  .hand-actions{ display:flex; gap:10px; margin-top:6px; }
+  .hand-actions .btn{ width:150px; padding:11px; }
+  .sel-count{ font-size:16px; font-weight:700; color:var(--gold); background:rgba(0,0,0,0.4); padding:7px 18px; border-radius:20px; margin-bottom:4px; text-shadow:0 2px 4px rgba(0,0,0,0.6); z-index:5; position:relative; }
+  .vote-fab{ position:fixed; right:16px; top:60px; z-index:20; width:auto !important; }
+  .deckview-fab{ position:fixed; left:16px; top:60px; z-index:20; width:auto !important; }
+  .deck-modal{ position:fixed; inset:0; background:rgba(4,10,12,0.8); display:flex; align-items:center; justify-content:center; z-index:35; padding:20px; }
+  .deck-modal-card{ background:linear-gradient(180deg,var(--panel),#101c24); border:3px solid #08121a; border-radius:14px; padding:22px; max-width:520px; width:100%; max-height:80vh; overflow-y:auto; }
+  .deck-modal-card h3{ color:var(--gold); margin-top:0; }
+  .deck-grid{ display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+  .mini-card{ width:38px; height:52px; background:#f4f1ea; border-radius:5px; border:1px solid #cfc9ba; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+  .mini-card .msuit{ font-size:13px; line-height:1; }
+  .deck-suit-label{ font-size:12px; color:var(--dim); margin-top:10px; }
+
+  .vote-panel{ position:fixed; inset:0; background:rgba(4,10,12,0.72); display:flex; align-items:center; justify-content:center; z-index:30; }
+  .vote-card{ background:linear-gradient(180deg,var(--panel),#101c24); border:3px solid #08121a; border-radius:14px; padding:26px; max-width:380px; width:90%; text-align:center; }
+  .vote-card h3{ color:var(--red); margin-top:0;}
+  .vote-bar{ height:10px; border-radius:6px; background:#0c161d; overflow:hidden; margin:14px 0; display:flex;}
+  .vote-bar .yes{ background:#4ade80; height:100%;}
+  .vote-bar .no{ background:#f04a4a; height:100%;}
+  .coin{ width:60px; height:60px; border-radius:50%; margin:14px auto; background:linear-gradient(180deg,#ffce54,var(--gold)); display:flex; align-items:center; justify-content:center; font-weight:700; color:#3a2400; font-size:22px; animation: flip 1.1s ease-in-out; }
+  @keyframes flip{ 0%{transform:rotateY(0);} 50%{transform:rotateY(720deg) scale(1.2);} 100%{transform:rotateY(1080deg);} }
+  .toast{ position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#0c161d; border:2px solid var(--gold); color:var(--gold); padding:9px 18px; border-radius:8px; font-size:13px; z-index:40; box-shadow:0 4px 10px rgba(0,0,0,.4); }
+  .end-box{ text-align:center; }
+  .end-box .rank1{ font-size:34px; color:var(--gold); }
+  @media(max-width:760px){
+    .game-wrap{ flex-direction:column; }
+    .sidebar{ width:100%; flex-direction:row; flex-wrap:wrap; }
+    .players-panel{ width:100%; }
+    .playing-card{ width:56px; height:80px; margin-left:-16px; }
+    .playing-card .suit{ font-size:18px; }
+    .vote-fab, .deckview-fab{ position:static; display:block; width:100% !important; margin-top:8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="conn-dot" id="connDot"><span class="d"></span><span id="connTxt">กำลังเชื่อมต่อ...</span></div>
+
+<div id="screen-landing">
+  <div class="card-box">
+    <div class="title">🂡 Balatro<br>ONLINE</div>
+    <div class="subtitle">มือไพ่ป๊อกเกอร์ • ไม่มีการ์ดพิเศษ • สำรับใครสำรับมัน</div>
+    <div class="tabbar">
+      <div class="tab active" id="tabCreate" onclick="switchTab('create')">สร้างห้อง</div>
+      <div class="tab" id="tabJoin" onclick="switchTab('join')">เข้าร่วมห้อง</div>
+    </div>
+    <div class="field"><label>ชื่อผู้เล่น</label><input id="inpName" maxlength="14" placeholder="ตั้งชื่อของคุณ"></div>
+
+    <div id="paneCreate">
+      <div class="field"><label>รหัสผ่านห้อง (ไม่ใส่ก็ได้)</label><input id="inpPass" maxlength="12" placeholder="เว้นว่าง = ไม่ล็อกห้อง"></div>
+      <div class="row2">
+        <div class="field"><label>เป้า Small Blind (อันเต 1)</label><input id="inpTarget" type="number" value="300" min="10" max="50000"></div>
+        <div class="field"><label>จำนวนอันเตสูงสุด</label><input id="inpMaxAnte" type="number" value="8" min="1" max="8"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>ผู้เล่นสูงสุด</label>
+          <select id="inpMaxPlayers"><option>2</option><option>3</option><option>4</option><option selected>6</option></select>
+        </div>
+        <div class="field"><label>เกณฑ์โหวตเพิ่ม Multi</label><input value="60% ของโต๊ะ" disabled style="opacity:.6"></div>
+      </div>
+      <div class="hint">คะแนนเป้าหมายตั้งได้สูงสุด 50,000 • เป้าจะเพิ่มขึ้นทุกอันเตอัตโนมัติ</div>
+      <button class="btn btn-gold" style="margin-top:16px;" onclick="createRoom()">สร้างห้อง</button>
+    </div>
+
+    <div id="paneJoin" style="display:none;">
+      <div class="field"><label>รหัสห้อง</label><input id="inpJoinCode" maxlength="5" style="text-transform:uppercase" placeholder="เช่น A7K2"></div>
+      <div class="field"><label>รหัสผ่าน (ถ้ามี)</label><input id="inpJoinPass" placeholder="เว้นว่างถ้าห้องไม่ล็อก"></div>
+      <button class="btn btn-blue" onclick="joinRoom()">เข้าร่วมห้อง</button>
+    </div>
+    <div id="landingMsg" class="msg"></div>
+  </div>
+</div>
+
+<div id="screen-game">
+  <div class="game-wrap">
+    <div class="sidebar">
+      <div class="room-code-tag">ห้อง <b id="tagCode">----</b></div>
+      <div id="blindBanner" class="blind-banner">SMALL BLIND</div>
+      <div class="target-box">
+        <div class="lbl">ทำคะแนนให้ถึง</div>
+        <div class="val" id="targetVal">300</div>
+        <div class="lbl">อันเต <span id="anteNow">1</span> / <span id="anteMax">8</span></div>
+      </div>
+      <div class="score-row"><div class="lbl">คะแนนของฉันรอบนี้</div><div class="val" id="myScore">0</div></div>
+      <div class="chip-mult">
+        <div class="cm-box chips"><div id="previewChips">0</div><div class="sub">CHIPS</div></div>
+        <div class="cm-box mult"><div id="previewMult">0</div><div class="sub">MULT</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="lbl">มือที่เหลือ</div><div class="val" id="handsLeft" style="color:var(--blue)">4</div></div>
+        <div class="stat"><div class="lbl">ทิ้งไพ่ได้</div><div class="val" id="discardsLeft" style="color:var(--red)">4</div></div>
+      </div>
+      <div class="stat" style="text-align:center;"><div class="lbl">ไพ่ในกองเหลือ</div><div class="val" id="deckRemaining" style="color:var(--blue)">44</div></div>
+      <div class="stat" style="text-align:center;"><div class="lbl">Multi โบนัสรวม (โหวตได้)</div><div class="val" id="multiBonus" style="color:var(--gold)">+0</div></div>
+      <div class="players-panel"><h4>ผู้เล่นในห้อง</h4><div id="playerList"></div></div>
+      <button class="btn btn-grey" onclick="leaveRoom()">ออกจากห้อง</button>
+    </div>
+    <div class="main-area">
+      <div class="topbar"><div class="msg-center" id="topMsg"></div></div>
+      <div class="table-area" id="tableArea"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toastHost"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let ROOM_CODE = null;
+let state = null; // last state pushed from server
+let selected = []; // locally selected card indices
+let lastHandIds = []; // tracks which cards were already on screen, for deal-in animation
+
+const dot = document.getElementById('connDot'), dotTxt = document.getElementById('connTxt');
+socket.on('connect', ()=>{ dot.classList.add('on'); dotTxt.textContent='เชื่อมต่อแล้ว'; });
+socket.on('disconnect', ()=>{ dot.classList.remove('on'); dotTxt.textContent='หลุดการเชื่อมต่อ...'; });
+
+function toast(msg){
+  const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.getElementById('toastHost').appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function switchTab(t){
+  document.getElementById('tabCreate').classList.toggle('active', t==='create');
+  document.getElementById('tabJoin').classList.toggle('active', t==='join');
+  document.getElementById('paneCreate').style.display = t==='create' ? '' : 'none';
+  document.getElementById('paneJoin').style.display = t==='join' ? '' : 'none';
+  document.getElementById('landingMsg').textContent='';
+}
+function setLandingMsg(msg, ok){
+  const el=document.getElementById('landingMsg');
+  el.textContent = msg; el.className = 'msg ' + (ok?'ok':'err');
+}
+
+function createRoom(){
+  const name = document.getElementById('inpName').value.trim();
+  if(!name){ setLandingMsg('กรุณาใส่ชื่อผู้เล่น'); return; }
+  const payload = {
+    name, password: document.getElementById('inpPass').value,
+    target: document.getElementById('inpTarget').value,
+    maxAnte: document.getElementById('inpMaxAnte').value,
+    maxPlayers: document.getElementById('inpMaxPlayers').value
+  };
+  socket.emit('create_room', payload, (res)=>{
+    if(res.error){ setLandingMsg(res.error); return; }
+    ROOM_CODE = res.code;
+    enterGameScreen();
+  });
+}
+function joinRoom(){
+  const name = document.getElementById('inpName').value.trim();
+  if(!name){ setLandingMsg('กรุณาใส่ชื่อผู้เล่น'); return; }
+  const payload = {
+    name, code: document.getElementById('inpJoinCode').value.trim().toUpperCase(),
+    password: document.getElementById('inpJoinPass').value
+  };
+  if(!payload.code){ setLandingMsg('กรุณาใส่รหัสห้อง'); return; }
+  socket.emit('join_room', payload, (res)=>{
+    if(res.error){ setLandingMsg(res.error); return; }
+    ROOM_CODE = res.code;
+    enterGameScreen();
+  });
+}
+function enterGameScreen(){
+  document.getElementById('screen-landing').style.display='none';
+  document.getElementById('screen-game').style.display='block';
+  document.getElementById('tagCode').textContent = ROOM_CODE;
+}
+function leaveRoom(){
+  socket.emit('leave_room');
+  ROOM_CODE=null; state=null; selected=[];
+  document.getElementById('screen-game').style.display='none';
+  document.getElementById('screen-landing').style.display='flex';
+}
+
+socket.on('state', (s)=>{
+  if(s.state==='playing'){
+    // reset local selection if hand changed size unexpectedly (new deal)
+    if(!state || state.stage!==s.stage || state.ante!==s.ante) selected=[];
+  }
+  state = s;
+  render();
+});
+socket.on('hand_result', (r)=>{
+  toast(`${r.type}! ${r.chips} × ${r.mult} = ${r.gained} แต้ม`);
+});
+socket.on('vote_result', ({coinFlip, coinResult, result})=>{
+  if(coinFlip) showCoinFlip(coinResult, result);
+});
+
+function toggleCard(idx){
+  if(!state || !state.me) return;
+  const pos = selected.indexOf(idx);
+  if(pos>=0) selected.splice(pos,1);
+  else { if(selected.length>=5) return; selected.push(idx); }
+  render();
+}
+function playSelected(){
+  if(selected.length===0) return;
+  playExitAnim(selected.slice(), (idxs)=>{ socket.emit('play_hand', { selected: idxs }); selected=[]; });
+}
+function discardSelected(){
+  if(selected.length===0) return;
+  playExitAnim(selected.slice(), (idxs)=>{ socket.emit('discard', { selected: idxs }); selected=[]; });
+}
+function playExitAnim(idxs, done){
+  idxs.forEach(i=>{ const el=document.getElementById('card-'+i); if(el) el.classList.add('card-exit'); });
+  setTimeout(()=>done(idxs), 300);
+}
+function showDeckView(){
+  if(!state || !state.me) return;
+  const list = state.me.deckList || [];
+  const bySuit = {};
+  list.forEach(c=>{ (bySuit[c.suit] = bySuit[c.suit]||[]).push(c); });
+  const suitOrder = ['spade','heart','diamond','club'];
+  const suitNameTH = {spade:'โพดำ', heart:'โพแดง', diamond:'ข้าวหลามตัด', club:'ดอกจิก'};
+  let html = `<div class="deck-modal"><div class="deck-modal-card">
+    <h3>ไพ่ในกองที่เหลือ (${list.length} ใบ)</h3>
+    <div class="hint">ไพ่ของคุณที่ยังไม่ถูกจั่วเข้ามือ เรียงตามดอก</div>`;
+  suitOrder.forEach(s=>{
+    const cards = bySuit[s]||[];
+    if(cards.length===0) return;
+    html += `<div class="deck-suit-label">${suitNameTH[s]} (${cards.length})</div><div class="deck-grid">`;
+    cards.forEach(c=>{
+      html += `<div class="mini-card" style="color:${c.color}"><div>${c.rank}</div><div class="msuit">${c.sym}</div></div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<button class="btn btn-grey" style="margin-top:16px;" onclick="this.closest('.deck-modal').remove()">ปิด</button>
+  </div></div>`;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = html;
+  document.body.appendChild(wrap.firstElementChild);
+}
+function proposeVote(){ socket.emit('propose_vote'); }
+function castVote(choice){ socket.emit('cast_vote', {choice}); }
+function startGame(){ socket.emit('start_game'); }
+function advanceBlind(){ socket.emit('advance_blind'); }
+function playAgain(){ socket.emit('play_again'); }
+
+function showCoinFlip(coinResult, result){
+  const wrap = document.createElement('div'); wrap.className='vote-panel';
+  wrap.innerHTML = `<div class="vote-card">
+      <h3>เสมอ 50/50!</h3>
+      <div class="coin">${coinResult==='heads'?'หัว':'ก้อย'}</div>
+      <div>${result? 'เพิ่ม Multi +1 🎉' : 'ไม่เพิ่ม Multi'}</div>
+      <button class="btn btn-blue" style="margin-top:16px;" onclick="this.closest('.vote-panel').remove()">ตกลง</button>
+    </div>`;
+  document.body.appendChild(wrap);
+  setTimeout(()=>{ if(wrap.parentNode) wrap.remove(); }, 4000);
+}
+
+/* client-side preview of a selected hand (chips/mult) mirrors server scoring table */
+const HAND_SCORE_TABLE = {
+  'High Card':{chips:5,mult:1}, 'Pair':{chips:10,mult:2}, 'Two Pair':{chips:20,mult:2},
+  'Three of a Kind':{chips:30,mult:3}, 'Straight':{chips:30,mult:4}, 'Flush':{chips:35,mult:4},
+  'Full House':{chips:40,mult:4}, 'Four of a Kind':{chips:60,mult:7}, 'Straight Flush':{chips:100,mult:8},
+  'Royal Flush':{chips:100,mult:8}
+};
+const RANK_VAL = {'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14};
+function evaluatePreview(cards){
+  if(cards.length===0) return null;
+  const counts={}; cards.forEach(c=>counts[c.rank]=(counts[c.rank]||0)+1);
+  const groups = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const isFlush = cards.length===5 && cards.every(c=>c.suit===cards[0].suit);
+  let vals=[...new Set(cards.map(c=>RANK_VAL[c.rank]))].sort((a,b)=>a-b);
+  let isStraight=false;
+  if(cards.length===5 && vals.length===5){
+    if(vals[4]-vals[0]===4) isStraight=true;
+    if([2,3,4,5,14].every((v,i)=>vals[i]===v)) isStraight=true;
+  }
+  let type, scoringRanks;
+  if(isStraight && isFlush){
+    const rankSet = new Set(cards.map(c=>c.rank));
+    const isRoyal = ['10','J','Q','K','A'].every(r=>rankSet.has(r));
+    type = isRoyal ? 'Royal Flush' : 'Straight Flush';
+    scoringRanks=cards.map(c=>c.rank);
+  }
+  else if(groups[0][1]===4){ type='Four of a Kind'; scoringRanks=[groups[0][0]]; }
+  else if(groups[0][1]===3 && groups[1] && groups[1][1]===2){ type='Full House'; scoringRanks=[groups[0][0],groups[1][0]]; }
+  else if(isFlush){ type='Flush'; scoringRanks=cards.map(c=>c.rank); }
+  else if(isStraight){ type='Straight'; scoringRanks=cards.map(c=>c.rank); }
+  else if(groups[0][1]===3){ type='Three of a Kind'; scoringRanks=[groups[0][0]]; }
+  else if(groups[0][1]===2 && groups[1] && groups[1][1]===2){ type='Two Pair'; scoringRanks=[groups[0][0],groups[1][0]]; }
+  else if(groups[0][1]===2){ type='Pair'; scoringRanks=[groups[0][0]]; }
+  else { type='High Card'; const best=cards.reduce((a,b)=>RANK_VAL[b.rank]>RANK_VAL[a.rank]?b:a); scoringRanks=[best.rank]; }
+  const base = HAND_SCORE_TABLE[type];
+  const scoringCards=[]; const used=new Set();
+  scoringRanks.forEach(r=>{ cards.forEach((c,i)=>{ if(c.rank===r && !used.has(i)){ scoringCards.push(c); used.add(i);} }); });
+  const cardChips = scoringCards.reduce((s,c)=>s+c.chip,0);
+  return { type, chips: base.chips+cardChips, mult: base.mult };
+}
+
+function isHostMe(){ return state && state.hostId === socket.id; }
+
+function render(){
+  if(!state) return;
+  document.getElementById('tagCode').textContent = ROOM_CODE;
+  document.getElementById('targetVal').textContent = state.target.toLocaleString();
+  document.getElementById('anteNow').textContent = state.ante;
+  document.getElementById('anteMax').textContent = state.maxAnte;
+  const banner = document.getElementById('blindBanner');
+  banner.textContent = state.stage==='small' ? 'SMALL BLIND' : 'BIG BLIND';
+  banner.className = 'blind-banner ' + (state.stage==='big'?'big':'');
+  document.getElementById('multiBonus').textContent = '+' + (state.multiBonus||0);
+  document.getElementById('myScore').textContent = (state.me? state.me.score:0).toLocaleString();
+
+  const pl = document.getElementById('playerList'); pl.innerHTML='';
+  state.players.forEach(p=>{
+    const dotClass = p.status==='passed'?'pass':(p.status==='failed'||p.status==='out')?'fail':p.status==='playing'?'playing':'';
+    const row=document.createElement('div'); row.className='prow';
+    row.innerHTML = `<span class="nm"><span class="dot ${dotClass}"></span>${p.name}${p.id===socket.id?' (คุณ)':''}${p.isHost?' 👑':''}${!p.connected?' 🔌':''}</span><span class="sc">${(p.score||0).toLocaleString()}</span>`;
+    pl.appendChild(row);
+  });
+
+  const tableArea = document.getElementById('tableArea');
+  const topMsg = document.getElementById('topMsg');
+  document.querySelector('.vote-fab')?.remove();
+  document.querySelector('.deckview-fab')?.remove();
+  document.querySelectorAll('.vote-panel').forEach(el=>{ if(!el.classList.contains('coinlock')) el.remove(); });
+
+  if(state.state==='lobby'){
+    topMsg.textContent = 'รอผู้เล่นพร้อมแล้วเริ่มเกม';
+    tableArea.innerHTML = `<div class="lobby-box">
+      <h3>ล็อบบี้ห้อง ${ROOM_CODE}</h3>
+      <div class="plist">${state.players.map(p=>`<div class="prow">${p.name}${p.id===socket.id?' (คุณ)':''}${p.isHost?' 👑 หัวห้อง':''}</div>`).join('')}</div>
+      ${isHostMe() ? `<button class="btn btn-gold" onclick="startGame()">เริ่มเกม</button>` : `<div class="hint">รอหัวห้องเริ่มเกม...</div>`}
+    </div>`;
+    document.getElementById('handsLeft').textContent='-';
+    document.getElementById('discardsLeft').textContent='-';
+    document.getElementById('deckRemaining').textContent='-';
+    document.getElementById('previewChips').textContent='0';
+    document.getElementById('previewMult').textContent='0';
+    return;
+  }
+
+  if(state.state==='gameEnd'){
+    const ranked = state.players.slice().sort((a,b)=>(b.score||0)-(a.score||0));
+    tableArea.innerHTML = `<div class="lobby-box end-box">
+      <div class="rank1">🏆 จบเกม!</div>
+      <div class="plist">${ranked.map((p,i)=>`<div class="prow"><b>#${i+1}</b> ${p.name}${p.id===socket.id?' (คุณ)':''} <span class="sc">${(p.score||0).toLocaleString()}</span></div>`).join('')}</div>
+      ${isHostMe() ? `<button class="btn btn-blue" onclick="playAgain()">เล่นใหม่</button>` : ''}
+    </div>`;
+    return;
+  }
+
+  const me = state.me;
+  const myStatus = state.players.find(p=>p.id===socket.id)?.status;
+  if(!me || myStatus!=='playing'){
+    const label = myStatus==='passed' ? '✅ ผ่านด่านนี้แล้ว รอผู้เล่นคนอื่น' : myStatus==='failed' ? '❌ ไม่ผ่านด่านนี้' : 'กำลังชม...';
+    topMsg.textContent = label;
+    const doneCount = state.players.filter(p=>p.status==='out'||p.status==='passed'||p.status==='failed').length;
+    tableArea.innerHTML = `<div class="lobby-box">
+      <h3>${label}</h3>
+      <div class="hint">เสร็จแล้ว ${doneCount}/${state.players.length} คน</div>
+      ${isHostMe() && state.allDone ? `<button class="btn btn-gold" style="margin-top:14px;" onclick="advanceBlind()">ไป Blind ถัดไป</button>` : ''}
+    </div>`;
+    document.getElementById('previewChips').textContent='0';
+    document.getElementById('previewMult').textContent='0';
+    return;
+  }
+
+  topMsg.textContent = 'เลือกไพ่ 1-5 ใบเพื่อเล่น หรือทิ้งเพื่อสุ่มใหม่';
+  document.getElementById('handsLeft').textContent = me.handsLeft;
+  document.getElementById('discardsLeft').textContent = me.discardsLeft;
+  document.getElementById('deckRemaining').textContent = me.deckRemaining;
+
+  const selCards = selected.map(i=>me.hand[i]).filter(Boolean);
+  const preview = selCards.length ? evaluatePreview(selCards) : null;
+  document.getElementById('previewChips').textContent = preview ? preview.chips : 0;
+  document.getElementById('previewMult').textContent = preview ? (preview.mult + (state.multiBonus||0)) : 0;
+
+  const cardsHtml = me.hand.map((c,i)=>{
+    const sel = selected.includes(i);
+    const isNew = !lastHandIds.includes(c.id);
+    const cls = 'playing-card' + (sel?' selected':'') + (isNew?' dealt':'');
+    const delay = isNew ? `animation-delay:${(i*0.045).toFixed(3)}s;` : '';
+    return `<div id="card-${i}" class="${cls}" style="color:${c.color};${delay}" onclick="toggleCard(${i})">
+      <div class="rank">${c.rank}</div><div class="suit">${c.sym}</div>
+    </div>`;
+  }).join('');
+  lastHandIds = me.hand.map(c=>c.id);
+
+  tableArea.innerHTML = `<div class="hand-area">
+    <div class="sel-count">${preview ? preview.type : 'เลือกไพ่...'}</div>
+    <div class="cards-row">${cardsHtml}</div>
+    <div class="hand-actions">
+      <button class="btn btn-blue" ${selected.length===0||me.handsLeft<=0?'disabled':''} onclick="playSelected()">เล่นไพ่ (${me.handsLeft})</button>
+      <button class="btn btn-red" ${selected.length===0||me.discardsLeft<=0?'disabled':''} onclick="discardSelected()">ทิ้งไพ่ (${me.discardsLeft})</button>
+    </div>
+  </div>`;
+
+  const deckFab = document.createElement('button');
+  deckFab.className='btn btn-blue deckview-fab'; deckFab.textContent='👁️ ดูไพ่ในกอง';
+  deckFab.onclick = showDeckView;
+  document.querySelector('.main-area').appendChild(deckFab);
+
+  if(!state.voteActive){
+    const fab = document.createElement('button');
+    fab.className='btn btn-gold vote-fab'; fab.textContent='🎲 เสนอโหวตเพิ่ม Multi';
+    fab.onclick = proposeVote;
+    document.querySelector('.main-area').appendChild(fab);
+  } else {
+    const vc = state.voteCounts;
+    const panel = document.createElement('div'); panel.className='vote-panel';
+    panel.innerHTML = `<div class="vote-card">
+      <h3>โหวตเพิ่ม Multi +1</h3>
+      <div class="hint">ต้องได้เสียง "เพิ่ม" อย่างน้อย 60% ของผู้เล่นในโต๊ะ (ถ้าเสมอ 50/50 จะโยนเหรียญ)</div>
+      <div class="vote-bar"><div class="yes" style="width:${vc.total?vc.yes/vc.total*100:0}%"></div><div class="no" style="width:${vc.total?vc.no/vc.total*100:0}%"></div></div>
+      <div class="hint">โหวตแล้ว ${vc.yes+vc.no}/${vc.total} คน</div>
+      ${vc.myVote ? `<div style="margin-top:10px;color:var(--gold)">คุณโหวต: ${vc.myVote==='yes'?'เพิ่ม ✅':'ไม่เพิ่ม ❌'}</div>` : `
+      <div class="hand-actions" style="justify-content:center;margin-top:14px;">
+        <button class="btn btn-blue" onclick="castVote('yes')">เพิ่ม Multi</button>
+        <button class="btn btn-grey" onclick="castVote('no')">ไม่เพิ่ม</button>
+      </div>`}
+    </div>`;
+    document.body.appendChild(panel);
+  }
+}
+</script>
+</body>
+</html>

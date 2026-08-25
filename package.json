@@ -1,0 +1,13 @@
+{
+  "name": "balatro-online",
+  "version": "1.0.0",
+  "description": "Balatro-style online multiplayer card game (no jokers, own deck per player, custom rooms, group Multi vote)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
